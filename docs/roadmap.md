@@ -34,4 +34,4 @@ updated_at: "2026-07-04"
 
 | Date | Outcome | Feature | PR |
 |---|---|---|---|
-| 2026-07-04 | Developers can batch-rename files safely with preview, collision abort, and undo via manifest | [batch-rename](./features/batch-rename/) | pending — see PR-BODY.md |
+| 2026-07-04 | Developers can batch-rename files safely with preview, collision abort, and undo via manifest | [batch-rename](./features/batch-rename/) | [PR #1](https://github.com/MrEug3n1o/batch-rename/pull/1) |
