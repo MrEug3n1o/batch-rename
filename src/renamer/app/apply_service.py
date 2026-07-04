@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from renamer.domain.errors import PreviewStaleError, SnapshotRequiredError
-from renamer.domain.plan import RenamePlan
+from renamer.domain.plan import RenamePlan, validate_apply_collisions
 from renamer.infra.filesystem import FilesystemAdapter
 from renamer.infra.manifest_store import (
     ManifestEntry,
@@ -54,6 +54,7 @@ class ApplyService:
             entries=snapshot.entries,
             fingerprint=snapshot.plan_fingerprint,
         )
+        validate_apply_collisions(root, plan.entries)
 
         outcomes = self._filesystem.apply_plan(root, plan.entries)
         renamed: list[dict[str, str]] = []

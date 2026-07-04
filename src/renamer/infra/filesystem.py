@@ -7,7 +7,7 @@ import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
-from renamer.domain.errors import PathUnreadableError, PermissionDeniedError
+from renamer.domain.errors import CollisionError, PathUnreadableError, PermissionDeniedError
 from renamer.domain.plan import PlanEntry
 from renamer.domain.scope import ScopeOptions, filter_scoped_paths, is_hidden_name
 
@@ -98,4 +98,9 @@ class FilesystemAdapter:
                 outcomes.append(
                     RenameOutcome(entry=entry, status="skipped", reason=exc.message)
                 )
+            except FileExistsError as exc:
+                raise CollisionError(
+                    f"A file named {entry.new_name!r} already exists on disk",
+                    details={"target": entry.new_name, "path": entry.relative_path.as_posix()},
+                ) from exc
         return outcomes

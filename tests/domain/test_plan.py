@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from renamer.domain.errors import CollisionError
-from renamer.domain.plan import PlanEntry, RenamePlan, build_rename_plan
+from renamer.domain.errors import CollisionError, InvalidPathError
+from renamer.domain.plan import PlanEntry, RenamePlan, build_rename_plan, validate_apply_collisions
 from renamer.domain.rules.literal import LiteralReplaceRule
 from renamer.domain.rules.numbering import NumberingRule
 
@@ -49,3 +49,20 @@ def test_plan_fingerprint_stable() -> None:
     plan2 = build_rename_plan(root, rels, rule)
     assert plan1.fingerprint == plan2.fingerprint
     assert isinstance(plan1, RenamePlan)
+
+
+def test_validate_new_name_rejects_path_separators() -> None:
+    root = Path("/tmp/root")
+    rels = [Path("a.txt")]
+    rule = LiteralReplaceRule(find="a", replace="../outside")
+    with pytest.raises(InvalidPathError, match="single filename"):
+        build_rename_plan(root, rels, rule)
+
+
+def test_validate_apply_collisions_detects_new_file(tmp_path) -> None:
+    root = tmp_path
+    (root / "source.txt").write_text("a")
+    (root / "target.txt").write_text("exists")
+    entry = PlanEntry(Path("source.txt"), "source.txt", "target.txt")
+    with pytest.raises(CollisionError, match="already exists"):
+        validate_apply_collisions(root, (entry,))

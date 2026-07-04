@@ -7,7 +7,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from renamer.domain.errors import CollisionError
+from renamer.domain.errors import CollisionError, InvalidPathError
 from renamer.domain.rules.base import RenameRule
 
 
@@ -41,6 +41,45 @@ def compute_fingerprint(entries: tuple[PlanEntry, ...]) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
+def validate_new_name(new_name: str) -> None:
+    """Ensure proposed names stay within a single directory entry."""
+    if not new_name or new_name in {".", ".."}:
+        raise InvalidPathError(f"Proposed name is invalid: {new_name!r}")
+    if "/" in new_name or "\\" in new_name or ".." in new_name:
+        raise InvalidPathError(
+            f"Proposed name must be a single filename, not a path: {new_name!r}"
+        )
+
+
+def validate_apply_collisions(root: Path, entries: tuple[PlanEntry, ...]) -> None:
+    """Re-check collisions at apply time against current disk state."""
+    root = root.resolve()
+    source_paths = {(root / entry.relative_path).resolve() for entry in entries}
+    target_keys: dict[tuple[Path, str], list[Path]] = {}
+
+    for entry in entries:
+        parent = (root / entry.relative_path).parent
+        key = (parent, entry.new_name)
+        target_keys.setdefault(key, []).append(entry.relative_path)
+
+    for (parent, new_name), sources in target_keys.items():
+        if len(sources) > 1:
+            raise CollisionError(
+                f"Two files would be renamed to the same name: {new_name}",
+                details={
+                    "target": new_name,
+                    "sources": [rel.as_posix() for rel in sources],
+                },
+            )
+
+        target_path = (parent / new_name).resolve()
+        if target_path.exists() and target_path not in source_paths:
+            raise CollisionError(
+                f"A file named {new_name!r} already exists on disk",
+                details={"target": new_name, "path": target_path.as_posix()},
+            )
+
+
 def build_rename_plan(
     root: Path,
     relative_paths: list[Path],
@@ -59,6 +98,7 @@ def build_rename_plan(
     for index, rel in enumerate(relative_paths, start=1):
         old_name = rel.name
         new_name = rule.apply(old_name, index=index)
+        validate_new_name(new_name)
         if old_name == new_name:
             continue
 

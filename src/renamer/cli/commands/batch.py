@@ -191,7 +191,11 @@ def apply_cmd(
     for item in summary.renamed:
         typer.echo(f"  {item['old_name']}  ->  {item['new_name']}  [renamed]")
     for item in summary.skipped:
-        typer.echo(f"  {item['old_name']}  ->  {item['new_name']}  [skipped]")
+        reason = item.get("reason", "skipped")
+        typer.echo(f"  {item['old_name']}  ->  {item['new_name']}  [skipped: {reason}]")
+    for item in summary.blocked:
+        reason = item.get("reason", "blocked")
+        typer.echo(f"  {item['old_name']}  ->  {item['new_name']}  [blocked: {reason}]")
 
 
 @batch_app.command("undo")

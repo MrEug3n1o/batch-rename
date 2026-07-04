@@ -2,6 +2,7 @@
 
 import typer
 
+from renamer import __version__
 from renamer.cli.commands.batch import batch_app
 
 app = typer.Typer(
@@ -13,9 +14,22 @@ app = typer.Typer(
 app.add_typer(batch_app)
 
 
-@app.callback()
-def main() -> None:
+@app.callback(invoke_without_command=True)
+def main(
+    ctx: typer.Context,
+    version: bool = typer.Option(
+        False,
+        "--version",
+        help="Print version and exit.",
+        is_eager=True,
+    ),
+    verbose: bool = typer.Option(False, "--verbose", help="Extra progress on stderr."),
+) -> None:
     """Renamer CLI — preview, apply, and reverse batch renames."""
+    if version:
+        typer.echo(__version__)
+        raise typer.Exit(code=0)
+    ctx.obj = {"verbose": verbose}
 
 
 if __name__ == "__main__":

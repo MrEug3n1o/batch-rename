@@ -75,3 +75,22 @@ def test_invalid_rule_exit_code(tmp_path, monkeypatch) -> None:
         ["preview", str(root), "--find", "[", "--replace", "", "--regex"],
     )
     assert result.exit_code == 2
+
+
+def test_preview_zero_matches_exit_zero(tmp_path, monkeypatch) -> None:
+    root = tmp_path / "files"
+    root.mkdir()
+    (root / "other.txt").write_text("1")
+    monkeypatch.setenv("RENAMER_PREVIEW_DIR", str(tmp_path / "previews"))
+    result = runner.invoke(
+        app,
+        ["preview", str(root), "--find", "missing", "--replace", "x"],
+    )
+    assert result.exit_code == 0
+    assert "No files matched" in result.stdout
+
+
+def test_cli_version_flag() -> None:
+    result = runner.invoke(app, ["--version"])
+    assert result.exit_code == 0
+    assert "0.1.0" in result.stdout
