@@ -1,0 +1,106 @@
+{
+  "slug": "batch-rename",
+  "feature_size": "S",
+  "route": "quick",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Implement domain scope matching with recursive, flat, and hidden-file filters",
+      "layer": "domain",
+      "deps": [],
+      "acs": ["AC-07", "AC-08", "AC-16"],
+      "dod": "Unit tests pass for recursive default, flat-only opt-out, and hidden-file exclusion",
+      "files_hint": ["src/renamer/domain/scope.py", "tests/domain/test_scope.py"]
+    },
+    {
+      "id": "T2",
+      "title": "Implement domain rename rules for literal, numbering, and optional regex",
+      "layer": "domain",
+      "deps": [],
+      "acs": ["AC-04", "AC-05", "AC-09", "AC-15"],
+      "dod": "Unit tests pass for literal replace, numbering template, regex mode, invalid syntax, and zero matches",
+      "files_hint": ["src/renamer/domain/rules/", "tests/domain/rules/"]
+    },
+    {
+      "id": "T3",
+      "title": "Build RenamePlan pipeline with whole-batch collision abort",
+      "layer": "domain",
+      "deps": ["T1", "T2"],
+      "acs": ["AC-11", "AC-13"],
+      "dod": "Unit tests pass for collision detection and immutable RenamePlan used by preview and apply paths",
+      "files_hint": ["src/renamer/domain/plan.py", "tests/domain/test_plan.py"]
+    },
+    {
+      "id": "T4",
+      "title": "Add batch domain errors mapped to CLI error codes",
+      "layer": "domain",
+      "deps": [],
+      "acs": ["AC-04", "AC-11", "AC-12"],
+      "dod": "Typed exceptions exist for each contracts/cli.md error code with plain-language messages",
+      "files_hint": ["src/renamer/domain/errors.py", "tests/domain/test_errors.py"]
+    },
+    {
+      "id": "T5",
+      "title": "Implement filesystem adapter with two-phase rename on case-insensitive volumes",
+      "layer": "infra",
+      "deps": ["T4"],
+      "acs": ["AC-02", "AC-10", "AC-13"],
+      "dod": "Integration tests with tmp_path pass for list, rename, permission errors, and two-phase rename",
+      "files_hint": ["src/renamer/infra/filesystem.py", "tests/infra/test_filesystem.py"]
+    },
+    {
+      "id": "T6",
+      "title": "Implement preview snapshot store per ADR-0002",
+      "layer": "infra",
+      "deps": ["T4"],
+      "acs": ["AC-01", "AC-12"],
+      "dod": "Unit tests pass for snapshot write, read, path validation, and schema_version enforcement",
+      "files_hint": ["src/renamer/infra/preview_store.py", "tests/infra/test_preview_store.py"]
+    },
+    {
+      "id": "T7",
+      "title": "Implement preview application service",
+      "layer": "app",
+      "deps": ["T3", "T5", "T6"],
+      "acs": ["AC-01", "AC-04", "AC-15"],
+      "dod": "Service builds plan, persists snapshot, returns pairs; preview leaves disk unchanged",
+      "files_hint": ["src/renamer/app/preview_service.py", "tests/app/test_preview_service.py"]
+    },
+    {
+      "id": "T8",
+      "title": "Implement apply application service with stale check and summary",
+      "layer": "app",
+      "deps": ["T3", "T5", "T6"],
+      "acs": ["AC-02", "AC-03", "AC-10", "AC-12", "AC-13", "AC-14"],
+      "dod": "Service validates snapshot, renames files, writes manifest, reports renamed/skipped/blocked",
+      "files_hint": ["src/renamer/app/apply_service.py", "tests/app/test_apply_service.py"]
+    },
+    {
+      "id": "T9",
+      "title": "Implement reverse apply application service",
+      "layer": "app",
+      "deps": ["T3", "T5"],
+      "acs": ["AC-06"],
+      "dod": "Service reads manifest and restores original names with count summary",
+      "files_hint": ["src/renamer/app/reverse_service.py", "tests/app/test_reverse_service.py"]
+    },
+    {
+      "id": "T10",
+      "title": "Wire Typer CLI commands preview, apply, and undo",
+      "layer": "ports",
+      "deps": ["T7", "T8", "T9"],
+      "acs": ["AC-01", "AC-02", "AC-06", "AC-14"],
+      "dod": "CLI matches contracts/cli.md flags, exit codes, and table/json output formats",
+      "files_hint": ["src/renamer/cli/commands/batch.py", "tests/cli/test_batch_commands.py"]
+    },
+    {
+      "id": "T11",
+      "title": "Register batch commands and add end-to-end CLI integration tests",
+      "layer": "wiring",
+      "deps": ["T10"],
+      "acs": ["AC-01", "AC-02", "AC-03", "AC-06", "AC-11", "AC-12", "AC-13"],
+      "dod": "renamer preview/apply/undo work via subprocess; gate pytest and ruff clean",
+      "files_hint": ["src/renamer/cli/main.py", "tests/integration/test_batch_rename_e2e.py"]
+    }
+  ]
+}

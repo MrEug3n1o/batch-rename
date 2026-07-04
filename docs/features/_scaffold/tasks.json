@@ -1,0 +1,66 @@
+{
+  "slug": "_scaffold",
+  "feature_size": "S",
+  "route": "quick",
+  "tasks": [
+    {
+      "id": "S1",
+      "title": "Create pyproject.toml, uv lockfile, and src/renamer package layout with CLI entrypoint",
+      "layer": "scaffold",
+      "deps": [],
+      "acs": [],
+      "dod": "uv sync succeeds; renamer --help prints; package imports resolve",
+      "files_hint": [
+        "pyproject.toml",
+        "src/renamer/__init__.py",
+        "src/renamer/cli/main.py"
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "Wire pytest harness and smoke test",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "uv run pytest passes; smoke test imports renamer and runs CLI help",
+      "files_hint": [
+        "tests/conftest.py",
+        "tests/test_smoke.py"
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "Set up manifest storage directory layout and read/write smoke test",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "manifest store writes and reads JSON under tmp_path; no database required",
+      "files_hint": [
+        "src/renamer/infra/manifest_store.py",
+        "tests/infra/test_manifest_store.py"
+      ]
+    },
+    {
+      "id": "S4",
+      "title": "Add GitHub Actions CI workflow (sync, test, lint)",
+      "layer": "scaffold",
+      "deps": ["S2"],
+      "acs": [],
+      "dod": "CI workflow valid; commands match architecture-map machine keys",
+      "files_hint": [
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "id": "S5",
+      "title": "Write CLAUDE.md from foundation conventions",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "CLAUDE.md documents layered layout, uv/pytest/ruff commands, and manifest storage rule",
+      "files_hint": [
+        "CLAUDE.md"
+      ]
+    }
+  ]
+}
